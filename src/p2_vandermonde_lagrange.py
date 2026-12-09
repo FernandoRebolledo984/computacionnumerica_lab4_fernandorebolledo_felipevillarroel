@@ -114,96 +114,68 @@ def main():
     datos = cargar_caudal(DATA_PATH)
     nodos_s = [0.0, 1.0, 2.0, 3.0]
     caudales_s = [datos[t] for t in nodos_s]
-
     print("=== PREGUNTA 2: VANDERMONDE Y LAGRANGE ===\n")
-
-    # ---------------------------------------------------------
     # P2.1: Sistema 4x4 con Vandermonde
-    # ---------------------------------------------------------
     print("--- P2.1: Sistema AX = B (Vandermonde 4x4) ---")
     A = construir_vandermonde(nodos_s)
     coef_cubico = resolver_sistema_gauss(A, caudales_s)
-
     print("Matriz A (Vandermonde):")
     for fila in A:
         print([round(val, 4) for val in fila])
-
     print("\nVector B (Caudales en m^3/s):")
     print([round(val, 4) for val in caudales_s])
-
     print("\nCoeficientes P3(t) = a3*t^3 + a2*t^2 + a1*t + a0 (Eliminacion Gaussiana):")
     print(f"  a3 = {coef_cubico[0]:.4f}")
     print(f"  a2 = {coef_cubico[1]:.4f}")
     print(f"  a1 = {coef_cubico[2]:.4f}")
     print(f"  a0 = {coef_cubico[3]:.4f}\n")
-
-    # ---------------------------------------------------------
     # P2.2: Polinomio de Lagrange y verificacion en t = 2.5
-    # ---------------------------------------------------------
     print("--- P2.2: Verificacion Vandermonde vs Lagrange en t = 2.5 dias ---")
     t_eval = 2.5
     val_vandermonde = evaluar_polinomio(coef_cubico, t_eval)
     val_lagrange = evaluar_lagrange(t_eval, nodos_s, caudales_s)
     diferencia = abs(val_vandermonde - val_lagrange)
-
     print(f"  P3(2.5) por Vandermonde = {val_vandermonde:.4f} m^3/s")
     print(f"  L3(2.5) por Lagrange    = {val_lagrange:.4f} m^3/s")
     print(f"  Diferencia absoluta     = {diferencia:.4f} m^3/s\n")
-
-    # ---------------------------------------------------------
     # P2.3: Derivada P3'(t) = 0 y peak cubico
-    # ---------------------------------------------------------
     print("--- P2.3: Calculo del Peak con Polinomio Cubico ---")
     a3, a2, a1, a0 = coef_cubico
-    # Derivada: P3'(t) = (3*a3)*t^2 + (2*a2)*t + a1 = 0
     A_der = 3.0 * a3
     B_der = 2.0 * a2
     C_der = a1
-
     print(f"  Ecuacion derivada: {A_der:.4f}*t^2 + {B_der:.4f}*t + {C_der:.4f} = 0")
-
     discriminante = (B_der ** 2) - (4.0 * A_der * C_der)
     raiz_1 = (-B_der + math.sqrt(discriminante)) / (2.0 * A_der)
     raiz_2 = (-B_der - math.sqrt(discriminante)) / (2.0 * A_der)
-
     print(f"  Raiz 1: t = {raiz_1:.4f} dias")
     print(f"  Raiz 2: t = {raiz_2:.4f} dias")
-
     # Elegir raiz con sentido fisico dentro de [0, 3]
     if 0.0 <= raiz_1 <= 3.0:
         t_peak_3 = raiz_1
     else:
         t_peak_3 = raiz_2
-
     q_peak_3 = evaluar_polinomio(coef_cubico, t_peak_3)
     fecha_peak_3 = convertir_a_fecha_hora(t_peak_3)
-
     print(f"  Raiz elegida (dentro de [0, 3]): t* = {t_peak_3:.4f} dias")
     print(f"  Caudal maximo P3(t*) = {q_peak_3:.4f} m^3/s")
     print(f"  Fecha y hora estimada: {fecha_peak_3}\n")
-
-    # ---------------------------------------------------------
     # P2.4: Comparacion con polinomio de grado 2 en S = {1, 2, 3}
-    # ---------------------------------------------------------
     print("--- P2.4: Comparacion con Polinomio de Grado 2 en S = {1, 2, 3} ---")
     nodos_s2 = [1.0, 2.0, 3.0]
     caudales_s2 = [datos[t] for t in nodos_s2]
-
     A2 = construir_vandermonde(nodos_s2)
     coef_cuadratico = resolver_sistema_gauss(A2, caudales_s2)
     b2, b1, b0 = coef_cuadratico
-
     print(f"  Polinomio P2(t) = {b2:.4f}*t^2 + {b1:.4f}*t + {b0:.4f}")
     # Derivada: P2'(t) = 2*b2*t + b1 = 0  =>  t* = -b1 / (2*b2)
     t_peak_2 = -b1 / (2.0 * b2)
     q_peak_2 = evaluar_polinomio(coef_cuadratico, t_peak_2)
     fecha_peak_2 = convertir_a_fecha_hora(t_peak_2)
-
     print(f"  Instante del peak (grado 2): t* = {t_peak_2:.4f} dias ({fecha_peak_2})")
     print(f"  Caudal maximo P2(t*)       = {q_peak_2:.4f} m^3/s")
     print(f"  Diferencia de caudal (P3 - P2) = {(q_peak_3 - q_peak_2):.4f} m^3/s")
     print(f"  Diferencia de tiempo (t3 - t2) = {(t_peak_3 - t_peak_2):.4f} dias")
-
     tipo_3 = "Interpolacion" if (0.0 <= t_peak_3 <= 3.0) else "Extrapolacion"
     tipo_2 = "Interpolacion" if (1.0 <= t_peak_2 <= 3.0) else "Extrapolacion"
     print(f"  Clasificacion grado 3 (en [0, 3]): {tipo_3}")
