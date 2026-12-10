@@ -1,6 +1,6 @@
 # Laboratorio 4 - Cálculo Numérico: Sistema frontal de junio 2023 en el Maule
 
-**Estudiantes:** Fernando Rebolledo Norambuena, Felipe Villarroel Ramos
+**Estudiantes y RUT:** Fernando Rebolledo Norambuena 21.663.248-6, Felipe Villarroel Ramos 21.553.287-9
 
 **Sección:** Sección 2
 
