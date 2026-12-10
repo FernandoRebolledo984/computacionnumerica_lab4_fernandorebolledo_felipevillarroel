@@ -3,7 +3,6 @@ from pathlib import Path
 
 DATA_LLUVIA = Path(__file__).resolve().parent.parent / "data" / "lluvia_talca.csv"
 
-
 def cargar_lluvia(ruta):
     datos = {}
     with open(ruta, mode="r", encoding="utf-8") as archivo:
@@ -14,7 +13,6 @@ def cargar_lluvia(ruta):
                 t = float(fila["t_h"])
                 datos[t] = float(valor_p)
     return datos
-
 
 def estimar_p48_newton(lluvia):
     nodos = [39.0, 42.0, 45.0, 51.0, 54.0]
@@ -37,7 +35,6 @@ def estimar_p48_newton(lluvia):
         resultado = resultado + tabla[0][j] * producto
 
     return resultado
-
 
 def main():
     lluvia = cargar_lluvia(DATA_LLUVIA)
@@ -80,7 +77,6 @@ def main():
     print("  Cambio por dia (Estimado - Real):")
     print(f"    Cambio 23 de junio: {diff_23:+.4f} mm")
     print(f"    Cambio 24 de junio: {diff_24:+.4f} mm")
-
 
 if __name__ == "__main__":
     main()
