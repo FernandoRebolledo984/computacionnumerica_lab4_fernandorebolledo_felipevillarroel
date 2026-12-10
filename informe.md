@@ -1,3 +1,8 @@
+# Informe Laboratorio 4: Sistema frontal de junio 2023 en el Maule
+
+**Nombres:** Fernando Rebolledo Norambuena, Felipe Villarroel Ramos
+**Sección:** Sección 2
+
 ## Pregunta 1: Recuperar el dato perdido (Interpolación de Newton)
 
 ### 1.1 Tabla de diferencias divididas de orden 4
@@ -13,7 +18,7 @@ $$f[x_i, \dots, x_{i+k}] = \frac{f[x_{i+1}, \dots, x_{i+k}] - f[x_i, \dots, x_{i
 | 3 | 51,0 | 90,6000 | 2,0667 | | | |
 | 4 | 54,0 | 96,8000 | | | | |
 
-Se nota que después de las 45 horas la lluvia empieza a acumularse mucho más rápido (pasa de 0,4333 a más de 2,03 mm/h), lo que hace que las diferencias de orden mayor cambien de signo.
+Se nota que después de las 45 horas la lluvia empieza a acumularse mucho más rápido (pasa de $0,4333$ a más de $2,03\text{ mm/h}$), lo que hace que las diferencias de orden mayor vayan cambiando de signo.
 
 ### 1.2 Elección de fórmula y estimación de $P(48)$
 
@@ -54,6 +59,8 @@ En magnitud el error real ($0,5100\text{ mm}$) y el estimado ($0,5103\text{ mm}$
 
 Esto pasa porque la fórmula teórica del error exige que la función sea suave y derivable hasta orden 5 ($C^5$) y que su quinta derivada no cambie de signo en el intervalo. Con datos reales de lluvia eso no se cumple del todo, ya que la precipitación cae por ráfagas irregulares y no como una curva lisa, haciendo que las derivadas de orden alto cambien de signo de un tramo a otro.
 
+---
+
 ## Pregunta 2: ¿Cuándo y cuánto fue el peak de la crecida? (Vandermonde y Lagrange)
 
 ### 2.1 Sistema de Vandermonde de $4 \times 4$
@@ -66,62 +73,28 @@ Para encontrar el polinomio cúbico de la forma $P_3(t) = a_3t^3 + a_2t^2 + a_1t
 
 Al evaluar cada nodo en el polinomio, planteamos el sistema matricial $AX = B$:
 
-$$
-\begin{pmatrix}
-0^3 & 0^2 & 0 & 1 \\
-1^3 & 1^2 & 1 & 1 \\
-2^3 & 2^2 & 2 & 1 \\
-3^3 & 3^2 & 3 & 1
-\end{pmatrix}
-\begin{pmatrix}
-a_3 \\ a_2 \\ a_1 \\ a_0
-\end{pmatrix}
-=
-\begin{pmatrix}
-1.072,9900 \\ 3.442,5000 \\ 5.481,7700 \\ 5.210,9500
-\end{pmatrix}
-\implies
-\begin{pmatrix}
-0 & 0 & 0 & 1 \\
-1 & 1 & 1 & 1 \\
-8 & 4 & 2 & 1 \\
-27 & 9 & 3 & 1
-\end{pmatrix}
-\begin{pmatrix}
-a_3 \\ a_2 \\ a_1 \\ a_0
-\end{pmatrix}
-=
-\begin{pmatrix}
-1.072,9900 \\ 3.442,5000 \\ 5.481,7700 \\ 5.210,9500
-\end{pmatrix}
-$$
+$$\begin{pmatrix} 0^3 & 0^2 & 0 & 1 \\ 1^3 & 1^2 & 1 & 1 \\ 2^3 & 2^2 & 2 & 1 \\ 3^3 & 3^2 & 3 & 1 \end{pmatrix} \begin{pmatrix} a_3 \\ a_2 \\ a_1 \\ a_0 \end{pmatrix} = \begin{pmatrix} 1.072,9900 \\ 3.442,5000 \\ 5.481,7700 \\ 5.210,9500 \end{pmatrix} \implies \begin{pmatrix} 0 & 0 & 0 & 1 \\ 1 & 1 & 1 & 1 \\ 8 & 4 & 2 & 1 \\ 27 & 9 & 3 & 1 \end{pmatrix} \begin{pmatrix} a_3 \\ a_2 \\ a_1 \\ a_0 \end{pmatrix} = \begin{pmatrix} 1.072,9900 \\ 3.442,5000 \\ 5.481,7700 \\ 5.210,9500 \end{pmatrix}$$
 
-Resolviendo el sistema mediante eliminación gaussiana (como en `p2_vandermonde_lagrange.py`), obtenemos los coeficientes:
+Resolviendo el sistema mediante eliminación gaussiana en `p2_vandermonde_lagrange.py`, obtenemos los coeficientes:
 * $a_3 = -329,9750$
 * $a_2 = 824,8050$
 * $a_1 = 1.874,6800$
 * $a_0 = 1.072,9900$
 
 Por lo tanto, el polinomio interpolante es:
-$$P_3(t) = -329,9750t^3 + 824,8050t^2 + 1.874,6800t + 1.072,9900\text{ [m}^3/\text{s]}$$
+$$P_3(t) = -329,9750t^3 + 824,8050t^2 + 1.874,6800t + 1.072,9900\text{ m}^3/\text{s}$$
 
-**Interpretación:** Este polinomio modela de forma continua cómo fue subiendo y bajando el caudal del río Maule entre el 22 y el 25 de junio a partir de los promedios diarios.
-
----
+Este polinomio modela de forma continua cómo fue subiendo y bajando el caudal del río Maule entre el 22 y el 25 de junio a partir de los promedios diarios.
 
 ### 2.2 Polinomio en forma de Lagrange y verificación en $t = 2,5\text{ días}$
 
-La fórmula de interpolación de Lagrange para 4 nodos es $L_3(t) = \sum_{i=0}^{3} Q(t_i) L_i(t)$, donde cada término base se calcula como $L_i(t) = \prod_{j \neq i} \frac{t - t_j}{t_i - t_j}$:
+La fórmula de interpolación de Lagrange para 4 nodos es $L_3(t) = \sum_{i=0}^{3} Q(t_i) L_i(t)$, donde cada polinomio base es $L_i(t) = \prod_{j \neq i} \frac{t - t_j}{t_i - t_j}$:
 
-$$
-L_3(t) = 1.072,9900 \frac{(t-1)(t-2)(t-3)}{(0-1)(0-2)(0-3)} + 3.442,5000 \frac{t(t-2)(t-3)}{(1-0)(1-2)(1-3)} + 5.481,7700 \frac{t(t-1)(t-3)}{(2-0)(2-1)(2-3)} + 5.210,9500 \frac{t(t-1)(t-2)}{(3-0)(3-1)(3-2)}
-$$
+$$L_3(t) = 1.072,9900 \frac{(t-1)(t-2)(t-3)}{(0-1)(0-2)(0-3)} + 3.442,5000 \frac{t(t-2)(t-3)}{(1-0)(1-2)(1-3)} + 5.481,7700 \frac{t(t-1)(t-3)}{(2-0)(2-1)(2-3)} + 5.210,9500 \frac{t(t-1)(t-2)}{(3-0)(3-1)(3-2)}$$
 
 Simplificando los denominadores:
 
-$$
-L_3(t) = -\frac{1.072,9900}{6}(t-1)(t-2)(t-3) + \frac{3.442,5000}{2}t(t-2)(t-3) - \frac{5.481,7700}{2}t(t-1)(t-3) + \frac{5.210,9500}{6}t(t-1)(t-2)
-$$
+$$L_3(t) = -\frac{1.072,9900}{6}(t-1)(t-2)(t-3) + \frac{3.442,5000}{2}t(t-2)(t-3) - \frac{5.481,7700}{2}t(t-1)(t-3) + \frac{5.210,9500}{6}t(t-1)(t-2)$$
 
 Ahora evaluamos ambas expresiones en $t = 2,5\text{ días}$ (mediodía del 24 de junio):
 
@@ -131,20 +104,18 @@ Ahora evaluamos ambas expresiones en $t = 2,5\text{ días}$ (mediodía del 24 de
 2. **Con Vandermonde:**
    $$P_3(2,5) = -329,9750(2,5)^3 + 824,8050(2,5)^2 + 1.874,6800(2,5) + 1.072,9900 = 5.758,8619\text{ m}^3/\text{s}$$
 
-**Interpretación:** Ambas formas entregan exactamente el mismo caudal de $5.758,8619\text{ m}^3/\text{s}$ en $t = 2,5\text{ días}$ (diferencia de $0,0000\text{ m}^3/\text{s}$), lo que confirma la unicidad del polinomio interpolante.
-
----
+Ambas formas entregan exactamente el mismo caudal de $5.758,8619\text{ m}^3/\text{s}$ en $t = 2,5\text{ días}$ (diferencia de $0,0000\text{ m}^3/\text{s}$), confirmando la unicidad del polinomio interpolante.
 
 ### 2.3 Cálculo del peak de la crecida ($P_3'(t) = 0$)
 
-Para encontrar el máximo de la curva, derivamos $P_3(t)$ e igualamos a cero:
+Derivamos $P_3(t)$ e igualamos a cero:
 
 $$P_3'(t) = 3(-329,9750)t^2 + 2(824,8050)t + 1.874,6800 = 0$$
 $$-989,9250t^2 + 1.649,6100t + 1.874,6800 = 0$$
 
 Aplicando la fórmula general $t = \frac{-B \pm \sqrt{B^2 - 4AC}}{2A}$ con $A = -989,9250$, $B = 1.649,6100$ y $C = 1.874,6800$:
 
-$$t = \frac{-1.649,6100 \pm \sqrt{(1.649,6100)^2 - 4(-989,9250)(1.874,6800)}}{2(-989,9250)} = \frac{-1.649,6100 \pm 3.185,0249}{-1.979,8500}$$
+$$t = \frac{-1.649,6100 \pm \sqrt{(1.649,6100)^2 - 4(-989,9250)(1.874,6800)}}{2(-989,9250)} = \frac{-1.649,6100 \pm 3.185,0256}{-1.979,8500}$$
 
 Esto entrega dos raíces:
 * $t_1 = -0,7755\text{ días}$
@@ -161,30 +132,13 @@ Para convertir $t^* = 2,4419\text{ días}$ a fecha y hora (sabiendo que $t = 0$ 
 
 **Resultado:** El peak ocurrió aproximadamente el **24 de junio a las 10:36 hrs**, alcanzando un caudal máximo estimado de **$5.764,2980\text{ m}^3/\text{s}$**.
 
-**Interpretación:** El peak instantáneo estimado supera en $282,5280\text{ m}^3/\text{s}$ al promedio diario registrado el 24 de junio ($5.481,7700\text{ m}^3/\text{s}$), mostrando la magnitud real de la crecida durante la mañana de ese día.
-
----
+El peak instantáneo estimado supera en $282,5280\text{ m}^3/\text{s}$ al promedio diario registrado el 24 de junio ($5.481,7700\text{ m}^3/\text{s}$), mostrando la magnitud real de la crecida durante la mañana de ese día.
 
 ### 2.4 Comparación con polinomio de grado 2 en $S = \{1, 2, 3\}$
 
 Usando solo los nodos $t = 1, 2, 3$, planteamos el sistema de $3 \times 3$ para $P_2(t) = b_2t^2 + b_1t + b_0$:
 
-$$
-\begin{pmatrix}
-1 & 1 & 1 \\
-4 & 2 & 1 \\
-9 & 3 & 1
-\end{pmatrix}
-\begin{pmatrix}
-b_2 \\ b_1 \\ b_0
-\end{pmatrix}
-=
-\begin{pmatrix}
-3.442,5000 \\ 5.481,7700 \\ 5.210,9500
-\end{pmatrix}
-\implies
-P_2(t) = -1.155,0450t^2 + 5.504,4050t - 906,8600\text{ [m}^3/\text{s]}
-$$
+$$\begin{pmatrix} 1 & 1 & 1 \\ 4 & 2 & 1 \\ 9 & 3 & 1 \end{pmatrix} \begin{pmatrix} b_2 \\ b_1 \\ b_0 \end{pmatrix} = \begin{pmatrix} 3.442,5000 \\ 5.481,7700 \\ 5.210,9500 \end{pmatrix} \implies P_2(t) = -1.155,0450t^2 + 5.504,4050t - 906,8600\text{ m}^3/\text{s}$$
 
 Derivamos e igualamos a cero para hallar el vértice de la parábola:
 $$P_2'(t) = 2(-1.155,0450)t + 5.504,4050 = 0 \implies t^*_2 = \frac{5.504,4050}{2.310,0900} = 2,3828\text{ días}$$
@@ -197,7 +151,9 @@ $$P_2(2,3828) = -1.155,0450(2,3828)^2 + 5.504,4050(2,3828) - 906,8600 = 5.650,99
 | **Grado 3 ($P_3$)** | $\{0, 1, 2, 3\}$ | $2,4419\text{ días}$ | 24 jun, 10:36 hrs | $5.764,2980\text{ m}^3/\text{s}$ | Interpolación |
 | **Grado 2 ($P_2$)** | $\{1, 2, 3\}$ | $2,3828\text{ días}$ | 24 jun, 09:11 hrs | $5.650,9959\text{ m}^3/\text{s}$ | Interpolación |
 
-**Interpretación:** Ambos cálculos son **interpolaciones**, ya que los dos tiempos máximos ($2,4419\text{ días}$ y $2,3828\text{ días}$) caen dentro de los rangos de datos utilizados ($[0, 3]$ y $[1, 3]$, respectivamente). El polinomio cúbico estima un peak $113,3021\text{ m}^3/\text{s}$ mayor y cerca de 1 hora y 25 minutos más tarde que el cuadrático, porque incorpora la brusca subida desde el 22 de junio ($t=0$).
+Ambos cálculos son **interpolaciones**, ya que los dos tiempos máximos ($2,4419\text{ días}$ y $2,3828\text{ días}$) caen dentro de los rangos de datos utilizados ($[0, 3]$ y $[1, 3]$, respectivamente). El polinomio cúbico estima un peak $113,3021\text{ m}^3/\text{s}$ mayor y cerca de 1 hora y 25 minutos más tarde que el cuadrático, porque incorpora la brusca subida desde el 22 de junio ($t=0$).
+
+---
 
 ## Pregunta 3: Tasas de variación (Diferenciación numérica)
 
@@ -209,34 +165,19 @@ $$P'(t) \approx \frac{P(t + h) - P(t - h)}{2h}$$
 
 Con paso $h = 3\text{ h}$ ($2h = 6\text{ h}$) y los datos acumulados de la Tabla 1, reemplazamos en cada instante solicitado:
 
-* **Para $t = 6\text{ h}$:**
-  $$P'(6) \approx \frac{P(9) - P(3)}{2(3)} = \frac{23,6000 - 1,4000}{6} = \frac{22,2000}{6} = 3,7000\text{ mm/h}$$
+* **Para $t = 6\text{ h}$:** $P'(6) \approx \frac{P(9) - P(3)}{2(3)} = \frac{23,6000 - 1,4000}{6} = \frac{22,2000}{6} = 3,7000\text{ mm/h}$
+* **Para $t = 18\text{ h}$:** $P'(18) \approx \frac{P(21) - P(15)}{2(3)} = \frac{53,0000 - 36,7000}{6} = \frac{16,3000}{6} = 2,7167\text{ mm/h}$
+* **Para $t = 30\text{ h}$:** $P'(30) \approx \frac{P(33) - P(27)}{2(3)} = \frac{70,7000 - 55,8000}{6} = \frac{14,9000}{6} = 2,4833\text{ mm/h}$
+* **Para $t = 54\text{ h}$:** $P'(54) \approx \frac{P(57) - P(51)}{2(3)} = \frac{102,2000 - 90,6000}{6} = \frac{11,6000}{6} = 1,9333\text{ mm/h}$
+* **Para $t = 78\text{ h}$:** $P'(78) \approx \frac{P(81) - P(75)}{2(3)} = \frac{149,7000 - 122,7000}{6} = \frac{27,0000}{6} = 4,5000\text{ mm/h}$
 
-* **Para $t = 18\text{ h}$:**
-  $$P'(18) \approx \frac{P(21) - P(15)}{2(3)} = \frac{53,0000 - 36,7000}{6} = \frac{16,3000}{6} = 2,7167\text{ mm/h}$$
-
-* **Para $t = 30\text{ h}$:**
-  $$P'(30) \approx \frac{P(33) - P(27)}{2(3)} = \frac{70,7000 - 55,8000}{6} = \frac{14,9000}{6} = 2,4833\text{ mm/h}$$
-
-* **Para $t = 54\text{ h}$:**
-  $$P'(54) \approx \frac{P(57) - P(51)}{2(3)} = \frac{102,2000 - 90,6000}{6} = \frac{11,6000}{6} = 1,9333\text{ mm/h}$$
-
-* **Para $t = 78\text{ h}$:**
-  $$P'(78) \approx \frac{P(81) - P(75)}{2(3)} = \frac{149,7000 - 122,7000}{6} = \frac{27,0000}{6} = 4,5000\text{ mm/h}$$
-
-| $t\text{ [h]}$ | Fecha y hora | $P'(t)\text{ [mm/h]}$ |
-| :---: | :---: | :---: |
-| $6$ | 22 jun, 06:00 | $3,7000$ |
-| $18$ | 22 jun, 18:00 | $2,7167$ |
-| $30$ | 23 jun, 06:00 | $2,4833$ |
-| $54$ | 24 jun, 06:00 | $1,9333$ |
-| $78$ | 25 jun, 06:00 | $4,5000$ |
+| $t$ [h] | 6 | 18 | 30 | 54 | 78 |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| $P'(t)$ [$\text{mm/h}$] | 3,7000 | 2,7167 | 2,4833 | 1,9333 | 4,5000 |
 
 **Resultado:** La lluvia fue más intensa en **$t = 78\text{ h}$** (25 de junio a las 06:00 hrs), alcanzando **$4,5000\text{ mm/h}$**.
 
-**Interpretación:** Aunque el sistema frontal duró cuatro días con lluvias constantes, el pulso más fuerte sobre Talca ocurrió durante la madrugada del 25 de junio.
-
----
+Aunque el sistema frontal duró cuatro días con lluvias constantes, el pulso más fuerte sobre Talca ocurrió durante la madrugada del 25 de junio.
 
 ### 3.2 Comparación de $P'(78)$ usando $h = 1\text{ h}$ vs $h = 3\text{ h}$
 
@@ -249,9 +190,7 @@ Al comparar ambos resultados en $t = 78\text{ h}$:
 * Con $h = 1\text{ h}$: $3,6000\text{ mm/h}$
 * Diferencia absoluta: $|4,5000 - 3,6000| = 0,9000\text{ mm/h}$
 
-**Interpretación:** El valor con **$h = 1\text{ h}$ ($3,6000\text{ mm/h}$)** representa mejor la intensidad a las 06:00 del 25 de junio, primero porque el error de truncamiento de la fórmula centrada es de orden $O(h^2)$ (al reducir $h$ a un tercio, el error teórico baja 9 veces), y segundo porque entre $t = 75\text{ h}$ y $t = 77\text{ h}$ cayó un chaparrón muy brusco ($18,8000\text{ mm}$ en 2 horas) que infla el promedio de 6 horas usado por $h = 3\text{ h}$.
-
----
+El valor con **$h = 1\text{ h}$ ($3,6000\text{ mm/h}$)** representa mejor la intensidad a las 06:00 del 25 de junio, primero porque el error de truncamiento de la fórmula centrada es de orden $O(h^2)$ (al reducir $h$ a un tercio, el error teórico baja 9 veces), y segundo porque entre $t = 75\text{ h}$ y $t = 77\text{ h}$ cayó un chaparrón muy brusco ($18,8000\text{ mm}$ en 2 horas) que infla el promedio de 6 horas usado por $h = 3\text{ h}$.
 
 ### 3.3 Caudal de lluvia sobre la comuna de Talca
 
@@ -261,9 +200,7 @@ $$\text{Caudal de lluvia} = 4,5000\frac{\text{mm}}{\text{h}} \times 0,001\frac{\
 
 **Resultado:** Caían **$1.044.000,0000\text{ m}^3/\text{h}$** de agua sobre la comuna de Talca (equivalente a $290,0000\text{ m}^3/\text{s}$).
 
-**Interpretación:** En el momento más intenso del temporal caía sobre toda la superficie de Talca más de un millón de metros cúbicos de agua cada hora, lo que explica la rápida saturación del suelo y el aumento de los caudales.
-
----
+En el momento más intenso del temporal caía sobre toda la superficie de Talca más de un millón de metros cúbicos de agua cada hora, lo que explica la rápida saturación del suelo y el aumento de los caudales.
 
 ### 3.4 Tasa de variación del caudal $Q'(t)$ del río Maule ($h = 1\text{ día}$)
 
@@ -277,19 +214,90 @@ Aplicamos la fórmula central $Q'(t) \approx \frac{Q(t+1) - Q(t-1)}{2(1)}$ con l
 * **$t = 6$ (28 jun):** $Q'(6) \approx \frac{1.658,5900 - 2.414,4600}{2} = -377,9350\text{ (m}^3/\text{s})/\text{día}$
 * **$t = 7$ (29 jun):** $Q'(7) \approx \frac{1.457,8100 - 1.980,5300}{2} = -261,3600\text{ (m}^3/\text{s})/\text{día}$
 
-| $t\text{ [días]}$ | Fecha | $Q'(t)\text{ [(m}^3/\text{s})/\text{día]}$ |
-| :---: | :---: | :---: |
-| $1$ | 23 jun | $2.204,3900$ |
-| $2$ | 24 jun | $884,2250$ |
-| $3$ | 25 jun | $-975,4700$ |
-| $4$ | 26 jun | $-1.398,2450$ |
-| $5$ | 27 jun | $-775,1500$ |
-| $6$ | 28 jun | $-377,9350$ |
-| $7$ | 29 jun | $-261,3600$ |
+| $t$ [días] | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| $Q'(t)$ [$(\text{m}^3/\text{s})/\text{día}$] | 2.204,3900 | 884,2250 | -975,4700 | -1.398,2450 | -775,1500 | -377,9350 | -261,3600 |
 
 **Análisis y relación con la Pregunta 2:**
 * **Día en que subió más rápido:** El **23 de junio ($t = 1$)**, con una tasa de $+2.204,3900\text{ (m}^3/\text{s})/\text{día}$.
 * **Día en que bajó más rápido:** El **26 de junio ($t = 4$)**, con una tasa de $-1.398,2450\text{ (m}^3/\text{s})/\text{día}$.
 * **Cambio de signo:** $Q'(t)$ cambia de positivo a negativo entre **$t = 2$ (24 de junio)** y **$t = 3$ (25 de junio)**.
 
-**Interpretación:** Como la derivada $Q'(t)$ pasa de positiva (caudal en aumento) a negativa (caudal en descenso) entre los días $2$ y $3$, necesariamente existe un punto entre ambos días donde $Q'(t) = 0$, lo que confirma matemáticamente que el peak de la crecida ocurrió dentro de ese intervalo, coincidiendo con el $t^* = 2,4419\text{ días}$ (24 de junio a las 10:36 hrs) obtenido en la Pregunta 2.
+Como la derivada $Q'(t)$ pasa de positiva (caudal en aumento) a negativa (caudal en descenso) entre los días $2$ y $3$, necesariamente existe un punto entre ambos días donde $Q'(t) = 0$, lo que confirma matemáticamente que el peak de la crecida ocurrió dentro de ese intervalo, coincidiendo con el $t^* = 2,4419\text{ días}$ (24 de junio a las 10:36 hrs) obtenido en la Pregunta 2.
+
+---
+
+## Pregunta 4: ¿Cuántos metros cúbicos evacuó el Maule? (Integración de Newton-Cotes)
+
+Para los 12 días comprendidos entre el 22 de junio ($t = 0$) y el 4 de julio ($t = 12$), se usa un paso $h = 1\text{ día} = 86.400\text{ s}$ y se dividen los resultados en $\text{m}^3$ por $10^6$ para expresarlos en millones de metros cúbicos ($\text{Mm}^3$).
+
+### 4.1 Regla del Trapecio compuesta (12 tramos)
+
+Fórmula aplicada por tramo $[t_i, t_{i+1}]$ y sumada en los 12 tramos:
+$$V_T = \sum_{i=0}^{11} \frac{h}{2}\left[Q(t_i) + Q(t_{i+1})\right] = \frac{h}{2}\left[Q(0) + 2\sum_{i=1}^{11} Q(i) + Q(12)\right]$$
+
+Reemplazo:
+$$V_T = \frac{86.400}{2}\left[1.072,99 + 2(3.442,50 + 5.481,77 + \dots + 1.533,62) + 1.488,36\right] = 2.652.254.928,0000\text{ m}^3$$
+
+**Resultado:** $V_T = 2.652,2549\text{ Mm}^3$.
+
+Con aproximación lineal por tramos se estima que el Maule evacuó unos $2.652,2549\text{ Mm}^3$ en 12 días, aunque este método tiende a subestimar ligeramente la crecida al cortar la curvatura del peak con rectas.
+
+### 4.2 Regla de Simpson $1/3$ compuesta (6 bloques)
+
+Fórmula aplicada en 6 bloques de 2 tramos ($[0,2], [2,4], \dots, [10,12]$):
+$$V_{S1/3} = \sum_{k=0}^{5} \frac{h}{3}\left[Q(2k) + 4Q(2k+1) + Q(2k+2)\right]$$
+
+Reemplazo:
+$$V_{S1/3} = \frac{86.400}{3}\left[(1.072,99 + 4(3.442,50) + 5.481,77) + \dots + (1.376,21 + 4(1.533,62) + 1.488,36)\right] = 2.666.129.184,0000\text{ m}^3$$
+
+**Resultado:** $V_{S1/3} = 2.666,1292\text{ Mm}^3$.
+
+Al ajustar parábolas por bloques de dos días, se captura mejor la concavidad de la crecida y el volumen sube cerca de $13,87\text{ Mm}^3$ respecto al trapecio.
+
+### 4.3 Regla de Simpson $3/8$ compuesta (4 bloques)
+
+Fórmula aplicada en 4 bloques de 3 tramos ($[0,3], [3,6], [6,9], [9,12]$):
+$$V_{S3/8} = \sum_{k=0}^{3} \frac{3h}{8}\left[Q(3k) + 3Q(3k+1) + 3Q(3k+2) + Q(3k+3)\right]$$
+
+Reemplazo:
+$$V_{S3/8} = \frac{3(86.400)}{8}\left[(1.072,99 + 3(3.442,50) + 3(5.481,77) + 5.210,95) + \dots + (1.329,45 + 3(1.376,21) + 3(1.533,62) + 1.488,36)\right] = 2.666.214.792,0000\text{ m}^3$$
+
+**Resultado:** $V_{S3/8} = 2.666,2148\text{ Mm}^3$.
+
+El resultado con polinomios cúbicos por tramos coincide prácticamente con Simpson $1/3$ (difieren en menos de $0,09\text{ Mm}^3$), ya que ambas reglas tienen orden de error $O(h^4)$.
+
+### 4.4 Fórmula cerrada de Newton-Cotes $n = 4$ (3 bloques)
+
+Fórmula de Boole aplicada en 3 bloques de 4 tramos ($[0,4], [4,8], [8,12]$):
+$$V_{NC4} = \sum_{k=0}^{2} \frac{2h}{45}\left[7Q(4k) + 32Q(4k+1) + 12Q(4k+2) + 32Q(4k+3) + 7Q(4k+4)\right]$$
+
+Reemplazo:
+$$V_{NC4} = \frac{2(86.400)}{45}\left[(7(1.072,99) + 32(3.442,50) + 12(5.481,77) + 32(5.210,95) + 7(3.530,83)) + \dots + (7(1.457,81) + \dots + 7(1.488,36))\right] = 2.659.963.276,8000\text{ m}^3$$
+
+**Resultado:** $V_{NC4} = 2.659,9633\text{ Mm}^3$.
+
+El ajuste de grado 4 entrega un valor intermedio entre el trapecio y las reglas de Simpson, ya que en el primer bloque $[0,4]$ el polinomio de cuarto grado oscila un poco más ante el salto brusco del caudal.
+
+**Tabla resumen de volúmenes integrados:**
+
+| Método | Bloques | Orden del error | Volumen [$\text{m}^3$] | Volumen [$\text{Mm}^3$] |
+| :--- | :--- | :---: | :---: | :---: |
+| Trapecio | 12 tramos ($n=1$) | $O(h^2)$ | $2.652.254.928,0000$ | $2.652,2549$ |
+| Simpson $1/3$ | 6 bloques ($n=2$) | $O(h^4)$ | $2.666.129.184,0000$ | $2.666,1292$ |
+| Simpson $3/8$ | 4 bloques ($n=3$) | $O(h^4)$ | $2.666.214.792,0000$ | $2.666,2148$ |
+| Newton-Cotes $n=4$ | 3 bloques ($n=4$) | $O(h^6)$ | $2.659.963.276,8000$ | $2.659,9633$ |
+
+### 4.5 Exceso de volumen respecto al caudal base y comparación con embalse Colbún
+
+Fórmulas:
+$$V_{\text{base}} = Q_{\text{base}} \cdot \Delta t, \qquad V_{\text{exceso}} = V_{S1/3} - V_{\text{base}}, \qquad \%_{\text{Colbún}} = \frac{V_{\text{exceso}}}{V_{\text{Colbún}}} \times 100\%$$
+
+Reemplazo:
+$$V_{\text{base}} = 268,15\text{ m}^3/\text{s} \times (12 \times 86.400\text{ s}) = 278.017.920,0000\text{ m}^3 = 278,0179\text{ Mm}^3$$
+$$V_{\text{exceso}} = 2.666,1292 - 278,0179 = 2.388,1113\text{ Mm}^3$$
+$$\%_{\text{Colbún}} = \frac{2.388,1113}{1.544,0000} \times 100\% = 154,6704\%$$
+
+**Resultados:** El volumen exceso provocado por el temporal fue de $2.388,1113\text{ Mm}^3$, lo que equivale al $154,6704\%$ de la capacidad total del embalse Colbún.
+
+Solo el agua adicional arrastrada por el sistema frontal en 12 días habría llenado más de una vez y media el embalse Colbún completo, explicando la magnitud de las crecidas e inundaciones registradas aguas abajo.
