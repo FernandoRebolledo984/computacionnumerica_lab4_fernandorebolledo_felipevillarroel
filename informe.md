@@ -1,7 +1,11 @@
 # Informe Laboratorio 4: Sistema frontal de junio 2023 en el Maule
 
 **Nombres:** Fernando Rebolledo Norambuena, Felipe Villarroel Ramos
+
+
 **Sección:** Sección 2
+
+---
 
 ## Pregunta 1: Recuperar el dato perdido (Interpolación de Newton)
 
@@ -301,3 +305,63 @@ $$\%_{\text{Colbún}} = \frac{2.388,1113}{1.544,0000} \times 100\% = 154,6704\%$
 **Resultados:** El volumen exceso provocado por el temporal fue de $2.388,1113\text{ Mm}^3$, lo que equivale al $154,6704\%$ de la capacidad total del embalse Colbún.
 
 Solo el agua adicional arrastrada por el sistema frontal en 12 días habría llenado más de una vez y media el embalse Colbún completo, explicando la magnitud de las crecidas e inundaciones registradas aguas abajo.
+
+---
+
+## Pregunta 5: Metros cúbicos llovidos sobre Talca y análisis crítico
+
+### 5.1 Volumen total de agua caída sobre la comuna de Talca
+
+Para calcular cuánta agua cayó en total durante los 4 días, tomamos la lluvia acumulada al final del registro ($P(96) = 155,8000\text{ mm}$), la pasamos a metros ($1\text{ mm} = 0,001\text{ m}$) y la multiplicamos por la superficie de Talca ($232\text{ km}^2 = 232.000.000\text{ m}^2$):
+
+$$V_{\text{total}} = P(96) \times 0,001\frac{\text{m}}{\text{mm}} \times A_{\text{Talca}}$$
+
+Reemplazando:
+$$V_{\text{total}} = 155,8000 \times 0,001\text{ m} \times 232.000.000\text{ m}^2 = 36.145.600,0000\text{ m}^3$$
+
+Dividiendo por la capacidad de una piscina olímpica ($2.500\text{ m}^3$):
+$$N_{\text{piscinas}} = \frac{36.145.600,0000\text{ m}^3}{2.500\text{ m}^3} = 14.458,2400\text{ piscinas olímpicas}$$
+
+**Resultados:** Cayeron **$36.145.600,0000\text{ m}^3$** de agua sobre Talca en los 4 días, lo que equivale a **$14.458,2400$ piscinas olímpicas**.
+
+Aunque $155,8\text{ mm}$ puede sonar como una altura pequeña vista en una regla, al repartirse sobre los $232\text{ km}^2$ de la comuna representa más de 36 millones de metros cúbicos de agua.
+
+### 5.2 Precipitación diaria del 23 y 24 de junio (estimado vs. real)
+
+Como $P(t)$ es lluvia acumulada desde $t = 0$, la lluvia caída en cada jornada se obtiene restando el acumulado al inicio y al final del día ($P(24) = 54,6000\text{ mm}$ y $P(72) = 114,8000\text{ mm}$):
+
+* **Con $P(48) = 82,9100\text{ mm}$ (estimado en P1):**
+  * **23 de junio:** $P(48) - P(24) = 82,9100 - 54,6000 = 28,3100\text{ mm}$
+  * **24 de junio:** $P(72) - P(48) = 114,8000 - 82,9100 = 31,8900\text{ mm}$
+
+* **Con $P(48) = 82,4000\text{ mm}$ (dato real):**
+  * **23 de junio:** $P(48) - P(24) = 82,4000 - 54,6000 = 27,8000\text{ mm}$
+  * **24 de junio:** $P(72) - P(48) = 114,8000 - 82,4000 = 32,4000\text{ mm}$
+
+* **Cambio por día ($\text{Estimado} - \text{Real}$):**
+  * **23 de junio:** $28,3100 - 27,8000 = +0,5100\text{ mm}$ (la estimación sobreestimó ese día en $0,5100\text{ mm}$).
+  * **24 de junio:** $31,8900 - 32,4000 = -0,5100\text{ mm}$ (la estimación subestimó ese día en $0,5100\text{ mm}$).
+
+Como $P(48)$ es el punto frontera entre ambos días, el error de $0,5100\text{ mm}$ se traslada con signos opuestos de un día al otro, sin afectar el acumulado total de los dos días ($60,2000\text{ mm}$ en ambos casos).
+
+### 5.3 Relación con el Teorema Fundamental del Cálculo (Preguntas 3 y 4)
+
+En la Pregunta 3 definimos la intensidad de la lluvia como la derivada de la lluvia acumulada, es decir, $i(t) = P'(t)$. Por el Teorema Fundamental del Cálculo, al integrar la tasa de cambio entre $t = 0$ y $t = 96\text{ h}$ recuperamos exactamente la acumulación neta en ese intervalo:
+
+$$\int_{0}^{96} i(t)\,dt = \int_{0}^{96} P'(t)\,dt = P(96) - P(0) = 155,8000 - 0,0000 = 155,8000\text{ mm}$$
+
+Esto muestra que la diferenciación numérica de la **Pregunta 3** (pasar de acumulado $P(t)$ a tasa $P'(t)$) y la integración numérica de la **Pregunta 4** (pasar de tasa de flujo $Q(t)$ en $\text{m}^3/\text{s}$ a volumen acumulado $V$ en $\text{m}^3$) son operaciones inversas entre sí.
+
+### 5.4 Confiabilidad de los volúmenes de la Pregunta 4
+
+Los resultados más confiables son los obtenidos con **Simpson $1/3$ ($2.666,1292\text{ Mm}^3$)** y **Simpson $3/8$ ($2.666,2148\text{ Mm}^3$)**. Aunque la regla de Newton-Cotes $n = 4$ tiene un orden de error teórico más alto ($O(h^6)$ frente a $O(h^4)$), los datos de la Tabla 2 son promedios diarios discretos de un evento con saltos bruscos y no mediciones instantáneas de una función suave $C^6$, lo que hace que el polinomio de grado 4 oscile más en el tramo inicial $[0,4]$, mientras que los ajustes parabólicos y cúbicos de Simpson resultan más estables.
+
+---
+
+## Prompts utilizados
+
+| $N^{\circ}$ | Pregunta e inciso | Herramienta y modelo | Prompt (textual) | Qué usó de la respuesta | Cómo lo verificó |
+| :-: | :-: | :-: | :-: | :-: | :-: |
+| 1 | P1, P2, P3, P4, P5 (Carga de datos) | Gemini (Google) | "Necesito funciones en Python usando únicamente las librerías estándar `csv` y `pathlib` para leer los archivos `data/lluvia_talca.csv` y `data/caudal_maule.csv` y guardar los datos en diccionarios (`t: valor`), omitiendo las filas donde el dato de lluvia esté vacío (como en $t = 48\text{ h}$)." | Las funciones `cargar_lluvia` y `cargar_caudal` para leer los archivos CSV y cargar los diccionarios de trabajo en los 5 scripts. | Imprimiendo en consola la variable `datos` / `lluvia` y comprobando que se cargaran los 32 registros válidos de lluvia (saltando $t = 48$) y los 31 de caudal. |
+| 2 | P1, P2, P3, P4, P5 (Salida en consola y CSV) | Gemini (Google) | "A partir de las variables y resultados ya calculados en mis scripts (`p1_newton.py` a `p5_volumenes.py`), genera las funciones para exportar las tablas resumen a archivos `.csv` dentro de la carpeta `results/` y los bloques de `print()` formateados a 4 decimales con sus unidades respectivas." | Las funciones `imprimir_tabla`, `guardar_tabla_csv`, `guardar_resultados_csv` y los `print()` formateados con los datos ya calculados en cada script. | Ejecutando cada script en terminal y verificando en pantalla y en los archivos CSV de `results/` que los valores mostrados coincidieran con los cálculos hechos a mano y en calculadora. |
+| 3 | P1, P2, P3, P4, P5 (Redacción de fórmulas en `informe.md`) | Gemini (Google) | "Con los valores numéricos ya calculados por los códigos, redacta en formato Markdown y sintaxis LaTeX las fórmulas utilizadas, el reemplazo paso a paso de los valores y las tablas solicitadas para cada inciso de `informe.md`." | La estructura en Markdown y el código LaTeX de las fórmulas, reemplazos numéricos y tablas de resultados del informe. | Comprobando que cada número reemplazado coincidiera con las tablas y salidas de los códigos; además se detectó y corrigió un error de sintaxis LaTeX en las matrices de P2.1 y P2.4 donde un salto de línea con `=` rompía la visualización en Markdown. |
